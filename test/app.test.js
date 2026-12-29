@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { app } from '../apps/web/src/app.js';
+import { PRICE } from '../apps/web/src/config.js';
 
 const get = (path) => app.request(path);
 
@@ -11,6 +12,29 @@ describe('web', () => {
     expect(html).toContain('tleehealth');
     expect(html).toContain('$199');
     expect(html).toContain('$10');
+  });
+  test('/pricing sends a signed-out visitor to the pricing section, which shows both prices and the start link', async () => {
+    const res = await get('/pricing');
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/#pricing');
+    // Where the redirect lands: the section with that id on the landing page.
+    const home = await (await get('/')).text();
+    expect(home.match(/id="pricing"/g)?.length).toBe(1);
+    const section = home.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0] ?? '';
+    // The amounts on the page are the ones the billing checkout charges (PRICE in config.js).
+    expect(section).toContain(`>$${PRICE.seatCents / 100}</span><span style="color: #8A948E">/ user / month</span>`);
+    expect(section).toContain(`>$${PRICE.capCents / 100}</span><span style="color: #8A948E">/ month</span>`);
+    expect(section).toContain(`Up to ${PRICE.capSeats.toLocaleString('en-US')} users`);
+    // Both plans start at /app, which answers signed out with the app shell (sign in or sign up).
+    expect(section.match(/<a href="\/app"/g)?.length).toBe(2);
+    expect((await get('/app')).status).toBe(200);
+  });
+  test('the footer on every page links Pricing', async () => {
+    for (const path of ['/', '/terms', '/privacy', '/providers', '/app']) {
+      const html = await (await get(path)).text();
+      const foot = html.match(/<footer\b[^>]*data-pfs-footer[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? '';
+      expect(foot).toMatch(/<a\b[^>]*href="\/pricing"[^>]*>Pricing<\/a>/);
+    }
   });
   test('sitemap.xml lists the public pages and robots.txt points at it', async () => {
     const sm = await get('/sitemap.xml');

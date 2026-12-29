@@ -43,6 +43,9 @@ if (crawlGate) app.use('*', x402Gateway(crawlGate));
 const page = async (c, name) =>
   c.html(await withUniversalFooter(pub(name).toString().replace('<!--year-->', String(new Date().getFullYear()))));
 app.get('/', (c) => page(c, 'index.html'));
+// /pricing is the address people type and tools probe. The prices are in the
+// landing page's pricing section, next to the buttons that start a practice.
+app.get('/pricing', (c) => c.redirect('/#pricing', 302));
 app.get('/healthz', (c) => c.text('ok'));
 
 // Tracker readings stay encrypted in this browser, but opening the app requires
