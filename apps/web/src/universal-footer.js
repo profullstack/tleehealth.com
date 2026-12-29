@@ -5,6 +5,7 @@ const options = {
   owner: { name: 'tleehealth', url: 'https://tleehealth.pwa.pit.world/' },
   links: [
     { label: 'Start a practice', href: '/app' },
+    { label: 'Pricing', href: '/pricing' },
     { label: 'Terms', href: '/terms' },
     { label: 'Privacy', href: '/privacy' },
     { label: 'Contact', href: 'mailto:hello@tleehealth.com' },
